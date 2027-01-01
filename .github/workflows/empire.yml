@@ -1,19 +1,39 @@
-name: Empire
+name: CI
 
 on:
   push:
-    branches: ["**"]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  empire:
+  plan:
+    name: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Empire
-        run: echo "Empire"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Plan
+        run: |
+          set -euo pipefail
+          test -f empire-1.0.zip
+          sha256sum empire-1.0.zip | tee empire-1.0.zip.sha256
+          echo "plan ok"
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check
+        run: |
+          set -euo pipefail
+          test -f empire-1.0.zip
+          echo "check ok"
